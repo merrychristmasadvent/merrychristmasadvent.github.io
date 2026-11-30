@@ -45,8 +45,8 @@ body{background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,san
 .foot p{margin:4px 0}
 .foot .by{color:var(--brass);font:700 20px/1.3 "Mountains of Christmas",cursive}
 .foot small{font-size:12.5px;color:#7e7464}
-.sky{position:relative;margin:0 auto;width:max(720px,100%);overflow:hidden;background:linear-gradient(#0e1629,#070b13 70%,#04070b);height:var(--skyh,40vh)}
-.sky img{position:absolute;left:0;bottom:0;width:100%;height:auto;min-height:100%;object-fit:cover;object-position:50% 100%;display:block;pointer-events:none}
+.sky{position:relative;margin:0 auto;width:max(720px,100%);overflow:hidden;background:#121b30;height:var(--skyh,40vh)}
+.sky img{position:absolute;left:0;bottom:0;width:100%;height:auto;display:block;pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 12%);mask-image:linear-gradient(transparent,#000 12%)}
 .sky .deco{position:absolute;inset:0;pointer-events:none}
 .sky .orn{position:absolute;transform:translate(-50%,-50%) rotate(var(--rot,0deg));transform-origin:50% 0;animation:ornSway var(--sd,6s) ease-in-out var(--sdl,0s) infinite alternate}
 .sky .orn img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 6px rgba(255,220,150,.35)) drop-shadow(0 3px 6px rgba(0,0,0,.6))}
