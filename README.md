@@ -26,27 +26,12 @@ Made by Polina Z., 2026.
 | `server.js` | Optional, not needed on GitHub Pages: a small Node.js server for one calendar shared by all visitors (`shared: true` in `config.js`). |
 | `.nojekyll` | Tells GitHub Pages to serve the files exactly as they are. |
 
-## Changing the pictures
-
-Put your own picture into `images/` and write its file name in `config.js` instead of the old one (for example `picture: "images/day07.png"`).
-PNG, WebP, SVG and animated GIF, WebP or APNG all work.
-Draw pictures a little larger than they appear on the page, because they can be enlarged.
-
 ## Testing before December
 
 Set `draftTools: true` in `config.js`.
 A **Draft tools** button appears at the bottom right: there you can pretend that today is another date, show the coordinates of the place you click, and outline all the numbered objects.
 What you open while pretending is kept apart from the real progress and stays after a reload, until you choose "the real date" again.
 Set `draftTools: false` again before publishing.
-
-## Publishing on GitHub Pages
-
-1. Create a public repository named `username.github.io` (your own GitHub username).
-2. Upload everything from this folder into it, keeping the `images` and `sounds` folders.
-3. In **Settings → Pages**, choose **Deploy from a branch**, branch **main**, folder **/ (root)**, and save.
-4. After a few minutes the calendar is at `https://username.github.io`.
-
-To change something later, upload the changed file again; it goes live a few minutes after the commit.
 
 ## Credits
 
