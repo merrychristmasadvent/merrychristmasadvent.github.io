@@ -448,7 +448,7 @@ body{background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,san
   <button class="reset" id="fete" type="button">Play the celebration (24 December)</button>
   <p class="note" id="status" role="status"></p>
   <p class="note" id="modeNote"></p>
-  <p class="note">While pretending, nothing you open is saved.</p>
+  <p class="note">While pretending, what you open is kept apart from the real progress: it stays after a reload, until you choose the real date again.</p>
 </div>
 
 <script src="config.js"></script>
@@ -523,6 +523,7 @@ body{background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,san
     scene.querySelectorAll(".obg.snowbg[data-src]").forEach((im) => { im.src = im.dataset.src; });
   }
 
+  let keepPretendHook = () => {};
   let opened = new Set(), pretendOpened = new Set(), pretendDay = 0, clockOffset = 0, mode = "local", busy = false;
 
   // ---------- dates, always as the calendar date in Israel ----------
@@ -3141,7 +3142,7 @@ body{background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,san
     if (!isUnlocked(day)) { notYet(day); return; }
     if (busy) return;
     busy = true;
-    try { if (pretendDay) pretendOpened.add(day); else await save(day); celebrate(day); }
+    try { if (pretendDay) { pretendOpened.add(day); keepPretendHook(); } else await save(day); celebrate(day); }
     catch (e) { if (e.message === "locked") notYet(day); else toast("That didn't work, please try again in a moment."); render(); }
     finally { busy = false; }
   }
@@ -3273,7 +3274,7 @@ body{background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,san
       clearTimeout(againT); againT = setTimeout(() => { againBtn.classList.remove("sure"); againBtn.innerHTML = "&#8634; Start again"; }, 4000);
       return;
     }
-    try { [LS_KEY, "advent-letters", "advent-sent"].forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+    try { [LS_KEY, "advent-letters", "advent-sent", "advent-pretend"].forEach((k) => localStorage.removeItem(k)); } catch (e) {}
     location.reload();
   });
   async function letterFete() {
@@ -3451,11 +3452,14 @@ body{background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,san
     $("devBtn").hidden = false;
     $("devBtn").addEventListener("click", () => { dev.hidden = !dev.hidden; });
     sel.innerHTML = '<option value="0">the real date</option>' + Array.from({ length: 25 }, (_, i) => '<option value="' + (i + 1) + '">' + (i + 1) + " December</option>").join("");
-    sel.addEventListener("change", () => { pretendDay = Number(sel.value); pretendOpened.clear(); render(); });
+    const keepPretend = () => { try { if (pretendDay) localStorage.setItem("advent-pretend", JSON.stringify({ day: pretendDay, opened: [...pretendOpened] })); else localStorage.removeItem("advent-pretend"); } catch (e) {} };
+    try { const pk = JSON.parse(localStorage.getItem("advent-pretend") || "null"); if (pk && pk.day >= 1 && pk.day <= 25) { pretendDay = pk.day; (pk.opened || []).forEach((d) => pretendOpened.add(d)); sel.value = String(pk.day); } } catch (e) {}
+    keepPretendHook = keepPretend;
+    sel.addEventListener("change", () => { pretendDay = Number(sel.value); pretendOpened.clear(); keepPretend(); render(); });
     $("reveal").addEventListener("change", (e) => scene.classList.toggle("reveal", e.target.checked));
     $("reset").addEventListener("click", () => {
       if (mode === "server") { toast("The server keeps its list; delete opened.json on the server to reset it."); return; }
-      opened.clear(); pretendOpened.clear(); writeLocal(); seenLetters.clear(); try { localStorage.removeItem("advent-letters"); localStorage.removeItem("advent-sent"); } catch (e) {} render(); showAgain(); toast("Forgotten.");
+      opened.clear(); pretendOpened.clear(); writeLocal(); keepPretend(); seenLetters.clear(); try { localStorage.removeItem("advent-letters"); localStorage.removeItem("advent-sent"); } catch (e) {} render(); showAgain(); toast("Forgotten.");
     });
     $("fete").addEventListener("click", () => { dev.hidden = true; letterFete(); });
     scene.addEventListener("click", (e) => {

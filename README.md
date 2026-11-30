@@ -13,7 +13,7 @@ Made by Polina Z., 2026.
 - It works in any modern browser, on a computer, a tablet or a phone. The page is taller than the screen, so scroll down.
 - No registration is needed.
 - Sound makes it nicer. Browsers only allow sound after the first click or tap on the page; the speaker button at the top right sets the volume of the music and of the sounds.
-- Your progress is kept in your own browser (its local storage, not a cookie). Nothing is sent anywhere and there are no trackers. Another browser or another device has its own calendar.
+- Your progress is kept in your own browser (its local storage, not a cookie), so everything you have opened is still open when you come back or reload the page. Nothing is sent anywhere and there are no trackers. Another browser or another device has its own calendar, and a private (incognito) window forgets it when it is closed.
 
 ## What is in the folder
 
@@ -36,8 +36,17 @@ Draw pictures a little larger than they appear on the page, because they can be 
 
 Set `draftTools: true` in `config.js`.
 A **Draft tools** button appears at the bottom right: there you can pretend that today is another date, show the coordinates of the place you click, and outline all the numbered objects.
-Nothing opened while pretending is saved.
+What you open while pretending is kept apart from the real progress and stays after a reload, until you choose "the real date" again.
 Set `draftTools: false` again before publishing.
+
+## Publishing on GitHub Pages
+
+1. Create a public repository named `username.github.io` (your own GitHub username).
+2. Upload everything from this folder into it, keeping the `images` and `sounds` folders.
+3. In **Settings → Pages**, choose **Deploy from a branch**, branch **main**, folder **/ (root)**, and save.
+4. After a few minutes the calendar is at `https://username.github.io`.
+
+To change something later, upload the changed file again; it goes live a few minutes after the commit.
 
 ## Credits
 
