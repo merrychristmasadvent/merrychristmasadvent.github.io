@@ -39,15 +39,6 @@ A **Draft tools** button appears at the bottom right: there you can pretend that
 Nothing opened while pretending is saved.
 Set `draftTools: false` again before publishing.
 
-## Publishing on GitHub Pages
-
-1. Create a public repository named `username.github.io` (your own GitHub username).
-2. Upload everything from this folder into it, keeping the `images` and `sounds` folders.
-3. In **Settings → Pages**, choose **Deploy from a branch**, branch **main**, folder **/ (root)**, and save.
-4. After a few minutes the calendar is at `https://username.github.io`.
-
-To change something later, upload the changed file again; it goes live a few minutes after the commit.
-
 ## Credits
 
 - Fonts from Google Fonts: Mountains of Christmas and Special Elite (Apache License 2.0), UnifrakturCook and Nunito (SIL Open Font License).
