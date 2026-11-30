@@ -46,7 +46,8 @@ body{background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,san
 .foot .by{color:var(--brass);font:700 20px/1.3 "Mountains of Christmas",cursive}
 .foot small{font-size:12.5px;color:#7e7464}
 .sky{position:relative;margin:0 auto;width:max(720px,100%);overflow:hidden;background:#121b30;height:var(--skyh,40vh)}
-.sky img{position:absolute;left:0;bottom:0;width:100%;height:auto;display:block;pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 12%);mask-image:linear-gradient(transparent,#000 12%)}
+.sky img{position:absolute;left:0;bottom:0;width:100%;height:auto;display:block;pointer-events:none}
+.sky .skyfill{position:absolute;left:0;width:100%;transform:scaleY(-1);background-repeat:no-repeat;background-position:0 0;pointer-events:none;display:none}
 .sky .deco{position:absolute;inset:0;pointer-events:none}
 .sky .orn{position:absolute;transform:translate(-50%,-50%) rotate(var(--rot,0deg));transform-origin:50% 0;animation:ornSway var(--sd,6s) ease-in-out var(--sdl,0s) infinite alternate}
 .sky .orn img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 6px rgba(255,220,150,.35)) drop-shadow(0 3px 6px rgba(0,0,0,.6))}
@@ -465,7 +466,16 @@ body{background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,san
   document.title = C.title;
   $("title").innerHTML = String(C.title).trim().split(/\s+/).map((w) => "<span>" + w.replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[ch]) + "</span>").join(" ");
   $("btitle").textContent = C.title;
-  if (C.sky !== "") { const im = new Image(); im.src = C.sky || "images/sky.webp"; im.alt = ""; im.onerror = () => im.remove(); $("sky").appendChild(im); }
+  // above the sky picture (when the sky is taller than it), its own top edge goes on upwards, mirrored and gently stretched, so there is no seam
+  const skyFill = document.createElement("div"); skyFill.className = "skyfill"; skyFill.setAttribute("aria-hidden", "true");
+  let skyImg = null;
+  function fitSkyFill() {
+    if (!skyImg || !skyImg.complete || !skyImg.naturalWidth) { skyFill.style.display = "none"; return; }
+    const ih = skyImg.offsetHeight, A = $("sky").offsetHeight - ih + 2;
+    if (A <= 2) { skyFill.style.display = "none"; return; }
+    Object.assign(skyFill.style, { display: "block", bottom: (ih - 1) + "px", height: A + "px", backgroundImage: 'url("' + encodeURI(skyImg.getAttribute("src")) + '")', backgroundSize: "100% " + Math.max(A / .12, ih).toFixed(0) + "px" });
+  }
+  if (C.sky !== "") { const im = new Image(); im.src = C.sky || "images/sky.webp"; im.alt = ""; im.onerror = () => { im.remove(); skyImg = null; fitSkyFill(); }; im.onload = () => fitSkyFill(); skyImg = im; $("sky").append(skyFill, im); }
   for (let i = 0; i < 26; i++) {   // a few stars that twinkle
     const t = document.createElement("span"); t.className = "tw";
     t.style.left = (Math.random() * 100).toFixed(2) + "%"; t.style.top = (Math.random() * 62).toFixed(2) + "%";
@@ -3642,7 +3652,7 @@ body{background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,san
     skyH = Math.round(Math.max(mh + 2 * Math.max(36, mh * .22), innerHeight * .34)) + skyE;   // room in the sky for the big three-line title
     mast.style.top = ((skyH - skyE) / 2) + "px";
     sky.style.setProperty("--skyh", skyH + "px");
-    placeMast(); sizeSnow(); placeSkyDeco();
+    placeMast(); sizeSnow(); placeSkyDeco(); fitSkyFill();
   }
   function placeMast() {   // only the bar darkens as the sky scrolls away
     const p = Math.min(1, viewport.scrollTop / Math.max(1, skyH)), e = p * p * (3 - 2 * p);
