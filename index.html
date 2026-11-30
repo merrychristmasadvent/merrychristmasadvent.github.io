@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Advent calendar 2026</title>
 <link rel="icon" href="images/day01.svg">
+<link rel="preload" as="image" href="images/background.webp">
+<link rel="preload" as="image" href="images/background-lit.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=UnifrakturCook:wght@700&family=Special+Elite&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -113,7 +115,8 @@ body{background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,san
 .obj:not(.found) .plaque:hover{color:#fff6d0;scale:1.12;filter:drop-shadow(0 0 .5cqw rgba(255,210,130,.55))}
 .plaque{transition:scale .2s ease}
 .plaque.shake{animation:shake .45s}
-.snowfx{position:fixed;left:0;top:56px;width:100vw;height:calc(100vh - 56px);height:calc(100dvh - 56px);pointer-events:none;z-index:20}
+.snowwrap{position:absolute;left:0;top:0;width:100%;height:0;overflow:hidden;pointer-events:none;z-index:20}
+.snowfx{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
 /* the snowy wallpaper fades in over the bare one; snow settles on top of every door, window, lamp and mailbox */
 .scene{--snowT:opacity 11s linear 1s}
 .bg.snowbg{opacity:0;transition:var(--snowT)}
@@ -125,6 +128,12 @@ body{background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,san
 .ovlbox{filter:none;overflow:hidden}
 .ovlin{position:absolute}
 .ovlbox .obg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene.settled>.bg:not(.snowbg),.scene.settled .ovlbox .obg:not(.snowbg),.scene.settled .light .lit:not(.snowlit){visibility:hidden}
+.scene.settled .light .lit.snowlit{transition:none;opacity:calc(1 - (1 - var(--int,1)) * (1 - var(--int,1)))}
+.zz,.zz *{animation-play-state:paused!important}
+.light.zz .fl{animation:none}
+/* on tablets and phones the lamps' light shines steadily (the lamps themselves still flicker): far less for the screen to redraw */
+.lite .light .fl,.lite .garlands .gl,.lite .bulb{animation:none}
 .ovlbox .obg.snowbg{opacity:0;transition:var(--snowT)}.scene.snowy .ovlbox .obg.snowbg{opacity:1}
 .ovl.snowv{opacity:0}.scene.snowy .ovl.snowv{opacity:1}.scene.snowy .ovl.plain{opacity:0}
 .fp.hoof{width:.36cqw;height:.2cqw;margin:-.1cqw 0 0 -.18cqw}
@@ -416,8 +425,8 @@ body{background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,san
 <main class="viewport" id="viewport">
   <div class="sky" id="sky" aria-hidden="true"></div>
   <div class="scene" id="scene">
-    <img class="bg" id="bg" alt="An old tree stump at night, covered in moss, with tiny fairy doors, windows, ladders and lamps">
-    <img class="bg snowbg" id="bgSnow" alt="" aria-hidden="true">
+    <img class="bg" id="bg" decoding="async" alt="An old tree stump at night, covered in moss, with tiny fairy doors, windows, ladders and lamps">
+    <img class="bg snowbg" id="bgSnow" decoding="async" alt="" aria-hidden="true">
   </div>
   <footer class="foot" id="foot"></footer>
 </main>
@@ -447,6 +456,8 @@ body{background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,san
   const C = CONFIG;
   const $ = (id) => document.getElementById(id);
   const scene = $("scene"), viewport = $("viewport");
+  const LITE = navigator.maxTouchPoints > 1 || matchMedia("(pointer: coarse)").matches;   // a tablet or phone
+  if (LITE) document.documentElement.classList.add("lite");
   const LS_KEY = "advent-" + C.year + "-opened";
   const RATIO = C.backgroundWidth / C.backgroundHeight;
 
@@ -479,7 +490,7 @@ body{background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,san
       Object.assign(box.style, { left: ov.x + "%", top: ov.y + "%", width: ov.width + "%", height: h + "%", clipPath: `url(#${id})`, webkitClipPath: `url(#${id})` });
       const inn = document.createElement("div"); inn.className = "ovlin";
       Object.assign(inn.style, { left: -ov.x / ov.width * 100 + "%", top: -ov.y / h * 100 + "%", width: 100 / ov.width * 100 + "%", height: 100 / h * 100 + "%" });
-      inn.innerHTML = `<img class="obg" alt="" src="${C.background}">` + (C.backgroundSnow ? `<img class="obg snowbg" alt="" src="${C.backgroundSnow}">` : "");
+      inn.innerHTML = `<img class="obg" alt="" src="${C.background}">` + (C.backgroundSnow ? `<img class="obg snowbg" alt="" decoding="async" data-src="${C.backgroundSnow}">` : "");
       box.appendChild(inn); box.inner = inn;
       box.rect = [ov.x, ov.y, ov.x + ov.width, ov.y + h];
       scene.appendChild(box); ovlBoxes.push(box);
@@ -493,9 +504,14 @@ body{background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,san
     scene.appendChild(e);
   }
   const SNOW_DAY = Number(C.snowDay) || 13, SNOW_BG = C.backgroundSnow, SNOW_LIT = C.backgroundSnowLit ? 'url("' + encodeURI(C.backgroundSnowLit) + '")' : LIT;
-  if (SNOW_BG) $("bgSnow").src = SNOW_BG; else $("bgSnow").remove();
+  if (!SNOW_BG) $("bgSnow").remove();
   scene.style.setProperty("--litimg", LIT);
-  if (SNOW_BG) scene.style.setProperty("--litimgSnow", SNOW_LIT);
+  let snowArt = false;
+  function loadSnowArt() {   // the snowy wallpapers are big: they are fetched only once the snow day has come
+    if (snowArt || !SNOW_BG) return; snowArt = true;
+    $("bgSnow").src = SNOW_BG; scene.style.setProperty("--litimgSnow", SNOW_LIT);
+    scene.querySelectorAll(".obg.snowbg[data-src]").forEach((im) => { im.src = im.dataset.src; });
+  }
 
   let opened = new Set(), pretendOpened = new Set(), pretendDay = 0, clockOffset = 0, mode = "local", busy = false;
 
@@ -3455,7 +3471,12 @@ body{background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,san
   })();
 
   // ---------- start ----------
-  load().then(() => { render(); renderModeNote(); showAgain(); viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2; placeSkyDeco(); });
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => { for (const e of es) e.target.classList.toggle("zz", !e.isIntersecting); }, { root: viewport, rootMargin: "60% 0px 60% 0px" });
+    const watch = () => { lights.forEach((L) => io.observe(L.el)); scene.querySelectorAll(".obj,.bulb,.pic").forEach((el) => io.observe(el)); };
+    watch(); setTimeout(watch, 1500);
+  }
+  load().then(() => { render(); renderModeNote(); showAgain(); sizeSnow(); setTimeout(sizeSnow, 1500); viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2; placeSkyDeco(); });
   const mast = $("title"), btitle = $("btitle"), sky = $("sky");
   let mw = 0, mh = 0, skyH = 0, skyE = 0;
   // ---------- snow ----------
@@ -3463,32 +3484,36 @@ body{background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,san
   // Before the snow day they only fall in the sky and melt away just above the stump; from the snow day on they fall everywhere.
   // Opening the snow day brings a blizzard first, with wind.
   const snow = document.createElement("canvas"); snow.className = "snowfx"; snow.setAttribute("aria-hidden", "true");
-  document.body.appendChild(snow);
+  const snowWrap = document.createElement("div"); snowWrap.className = "snowwrap"; snowWrap.appendChild(snow); viewport.appendChild(snowWrap);
+  let SM = 0;   // the canvas reaches this far above and below the screen, so a quick scroll never shows its edge
   const sctx = snow.getContext("2d"); let flakes = [], snowW = 0, snowH = 0, sPrev = 0, lastST = 0, lastSL = 0, snowyNow = null, blizzT0 = -1e9;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const BLIZ = 15000;   // ms
   function sizeSnow() {
     if (C.snow === false) { snow.remove(); return; }
-    const dpr = Math.min(2, devicePixelRatio || 1), r = viewport.getBoundingClientRect();
-    snowW = r.width; snowH = r.height; snow.style.top = r.top + "px"; snow.style.height = snowH + "px";
-    snow.width = Math.round(snowW * dpr); snow.height = Math.round(snowH * dpr); sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const dpr = Math.min(LITE ? 1 : 2, devicePixelRatio || 1);
+    snowW = viewport.clientWidth; snowH = viewport.clientHeight; SM = Math.round(snowH * .3);
+    snowWrap.style.height = "0px"; snowWrap.style.width = viewport.scrollWidth + "px"; snowWrap.style.height = viewport.scrollHeight + "px";
+    snow.style.width = snowW + "px"; snow.style.height = (snowH + 2 * SM) + "px";
+    snow.width = Math.round(snowW * dpr); snow.height = Math.round((snowH + 2 * SM) * dpr); sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     lastST = viewport.scrollTop; lastSL = viewport.scrollLeft;
   }
   function newFlake(anywhere, fromTop) {
     const z = Math.random();
-    return { x: Math.random() * snowW, y: anywhere ? Math.random() * snowH : (fromTop ? -8 : snowH + 8), r: .7 + z * z * 2.4, vy: (14 + z * 38) * (calm ? .5 : 1), ph: Math.random() * 6.3, f: .4 + Math.random() * .9, sw: 6 + z * 16, a: .45 + z * .5, z, da: (Math.random() - .5) * .28, sp: .8 + Math.random() * .4 };
+    return { x: Math.random() * snowW, y: anywhere ? -SM + Math.random() * (snowH + 2 * SM) : (fromTop ? -SM - 8 : snowH + SM + 8), r: .7 + z * z * 2.4, vy: (14 + z * 38) * (calm ? .5 : 1), ph: Math.random() * 6.3, f: .4 + Math.random() * .9, sw: 6 + z * 16, a: .45 + z * .5, z, da: (Math.random() - .5) * .28, sp: .8 + Math.random() * .4 };
   }
   function snowStep(now) {
     requestAnimationFrame(snowStep);
     if (!snowW) return;
     const dt = Math.min(.05, sPrev ? (now - sPrev) / 1000 : .016); sPrev = now;
     const st = viewport.scrollTop, sl = viewport.scrollLeft, dy = st - lastST, dx = sl - lastSL; lastST = st; lastSL = sl;
+    snow.style.transform = `translate(${sl}px,${st - SM}px)`;   // the canvas scrolls with the page between frames, and is put back round the screen here
     const snowy = !!snowyNow;
     const bt = (now - blizzT0) / BLIZ;
     const bliz = bt >= 0 && bt < 1 ? Math.min(1, bt / .16) * (bt < .62 ? 1 : Math.max(0, 1 - (bt - .62) / .38)) ** 1.3 : 0;
     const limit = snowy ? Infinity : scene.offsetTop + num(C.snowTo, 5.4) / 100 * scene.offsetHeight - st;
-    if (!snowy && limit < -30) { if (flakes.length) sctx.clearRect(0, 0, snowW, snowH); flakes.length = 0; return; }   // the sky is scrolled away: nothing to draw
-    const area = snowW * Math.min(snowH, Math.max(0, limit + 40));
+    if (!snowy && limit < -SM - 30) { if (flakes.length) sctx.clearRect(0, 0, snowW, snowH + 2 * SM); flakes.length = 0; return; }   // the sky is scrolled away: nothing to draw
+    const area = snowW * Math.min(snowH + 2 * SM, Math.max(0, limit + 40 + SM));
     const want = Math.round(area / (calm ? 22000 : 7000) * (1 + 13 * bliz));
     while (flakes.length < want) flakes.push(newFlake(true));
     if (flakes.length > want) flakes.length = want;
@@ -3498,11 +3523,12 @@ body{background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,san
     const base = 54 * Math.sin(t * .23) + 16 * Math.sin(t * .71 + 1), gust = 1 + .35 * Math.sin(t * 1.1) + .2 * Math.sin(t * 2.7 + 2);
     const ANG = [0, 1, 2].map((L) => (base + 19 * Math.sin(t * .37 + L * 2.1)) * Math.PI / 180);
     const SPD = [0, 1, 2].map((L) => bliz * 330 * gust * (1 + .15 * Math.sin(t * 1.7 + L * 2.4)));
-    sctx.clearRect(0, 0, snowW, snowH);
+    sctx.clearRect(0, 0, snowW, snowH + 2 * SM);
+    sctx.save(); sctx.translate(0, SM);   // from here on, y = 0 is the top of the screen
     if (bliz > 0) {   // white-out: drifting veils of snow you can hardly see through
       const g = sctx.createLinearGradient(0, 0, snowW, snowH), ph = (t * .12) % 1;
       for (let k = 0; k <= 4; k++) { const o = (k / 4 + ph) % 1; g.addColorStop(o, `rgba(214,224,236,${(.66 + .2 * Math.sin(t * 1.3 + k * 1.7)) * bliz})`); }
-      sctx.globalAlpha = 1; sctx.fillStyle = g; sctx.fillRect(0, 0, snowW, snowH);
+      sctx.globalAlpha = 1; sctx.fillStyle = g; sctx.fillRect(0, -SM, snowW, snowH + 2 * SM);
     }
     const fade = 200;
     sctx.fillStyle = "#fff"; sctx.strokeStyle = "#fff"; sctx.lineCap = "round";
@@ -3510,8 +3536,8 @@ body{background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,san
       const L = fl.z < .34 ? 0 : fl.z < .67 ? 1 : 2, a = ANG[L] + fl.da + .1 * Math.sin(t * fl.f * 2 + fl.ph), v = SPD[L] * (.6 + fl.z * .8) * fl.sp;
       const vx = v * Math.sin(a), vy = fl.vy * (1 + .6 * bliz) + v * Math.cos(a);
       fl.y += vy * dt - dy; fl.x += vx * dt - dx;
-      const span = Math.min(snowH, limit) + 24;   // keep their spacing when they wrap round, so a fast scroll can't line them up
-      if (fl.y > span - 14 || fl.y < -14) { fl.y = ((fl.y + 14) % span + span) % span - 14; fl.x = Math.random() * snowW; fl.ph = Math.random() * 6.3; }
+      const span = Math.min(snowH + SM, limit) + 24 + SM;   // keep their spacing when they wrap round, so a fast scroll can't line them up
+      if (fl.y > span - SM - 14 || fl.y < -SM - 14) { fl.y = ((fl.y + SM + 14) % span + span) % span - SM - 14; fl.x = Math.random() * snowW; fl.ph = Math.random() * 6.3; }
       if (fl.x < -30) fl.x += snowW + 60; else if (fl.x > snowW + 30) fl.x -= snowW + 60;
       const x = fl.x + Math.sin(t * fl.f + fl.ph) * fl.sw * (1 - bliz * .7);
       const k = limit === Infinity ? 1 : Math.min(1, (limit - fl.y) / fade);
@@ -3521,6 +3547,7 @@ body{background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,san
         sctx.lineWidth = fl.r * 1.3; sctx.beginPath(); sctx.moveTo(x, fl.y); sctx.lineTo(x - vx * .045, fl.y - vy * .045); sctx.stroke();
       } else { sctx.beginPath(); sctx.arc(x, fl.y, fl.r, 0, 6.2832); sctx.fill(); }
     }
+    sctx.restore();
   }
   requestAnimationFrame(snowStep);
   addEventListener("resize", sizeSnow);
@@ -3528,10 +3555,13 @@ body{background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,san
   function applySnow() {   // the scene is snowy from the snow day on
     if (snowHold) return;
     const want = !!SNOW_BG && isOpen(SNOW_DAY);
+    if (want || isUnlocked(SNOW_DAY)) loadSnowArt();
     if (want === snowyNow) return;
     const first = snowyNow === null; snowyNow = want;
     if (first) { scene.classList.add("notrans"); setTimeout(() => scene.classList.remove("notrans"), 60); }
     scene.classList.toggle("snowy", want);
+    clearTimeout(applySnow.t); scene.classList.remove("settled");   // once the snow has settled, the bare pictures under it are no longer drawn
+    if (want) applySnow.t = setTimeout(() => scene.classList.add("settled"), first ? 100 : 14000);
     // (the snowy lit picture fades in over the bare one together with the snowy wallpaper)
   }
   function blizzard() {

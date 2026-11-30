@@ -51,6 +51,8 @@ You can set `lightSize` and `lightDir: "down"` or `"round"` on any object.
 
 The wallpaper pictures are WebP files: they look the same as PNG but are about ten times smaller, so the page loads quickly.
 You can use PNG or JPG for your own wallpaper too; just change the file names in `config.js`.
+To keep scrolling smooth (especially on tablets and phones), the snowy wallpapers are only downloaded from the snow day on, the bare pictures stop being drawn once the snow has settled over them, and lamps, windows and pictures that are far off the screen pause their flickering until you scroll near them.
+On tablets and phones the light that lamps and windows throw on the bark shines steadily instead of flickering (the lamps, candles and fires themselves still flicker), because redrawing all those pools of light is too much for a tablet while scrolling. The falling snow is drawn inside the page, so it scrolls together with the picture.
 
 If you draw your own wallpaper, draw it twice: once at night and once lit up.
 If you only draw one, set `backgroundLit: ""` and the page uses the night picture for both.
