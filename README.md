@@ -238,3 +238,14 @@ The **Draft tools** panel says where the progress is being kept.
 To try the server on your own computer: install [Node.js](https://nodejs.org), open a terminal in this folder, run `node server.js`, and go to http://localhost:8080.
 To put it online you need a host that runs Node.js (for example Render, Railway, Fly.io or a small virtual server).
 Set it to run `node server.js`, and make sure `opened.json` is kept on a disk that survives restarts (the `DATA_FILE` setting lets you choose where it goes).
+
+## Putting it on GitHub Pages
+
+GitHub Pages serves the files as they are, which is all this page needs when every visitor has their own calendar.
+1. Make a free account on github.com (your username becomes part of the address).
+2. Click **+** at the top right, then **New repository**. Name it exactly `username.github.io` (your own username), choose **Public**, tick **Add a README file**, and click **Create repository**.
+3. In the repository, click **Add file**, then **Upload files**, and drag in everything from this folder (`index.html`, `config.js`, the `images` and `sounds` folders, and `.nojekyll`). Click **Commit changes**.
+4. Open **Settings**, then **Pages** in the sidebar. Under **Build and deployment** choose **Source: Deploy from a branch**, branch **main**, folder **/ (root)**, and **Save**.
+5. After a few minutes the calendar is at `https://username.github.io`.
+To change something later, upload the changed file again (for example `config.js` or a new picture); it goes live a few minutes after the commit.
+This version is ready to publish: the draft tools are already switched off (`draftTools: false` in `config.js`).
